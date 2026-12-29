@@ -2,7 +2,23 @@
 
 Mandolins across bluegrass and genres before and after, drawn as 3D blueprints on one long wall, oldest to newest. The hatching follows a lamp you can drag. Open a mandolin to spin it, zoom in and see its dimensions.
 
+![The start of the wall on light paper, with five mandolins from about 1710 to 1917 hanging side by side above their names](images/wall.png)
+
 A personal project that celebrates the musical heritage and the art of mandolin design.
+
+## A closer look
+
+Every mandolin opens with its story, its dimensions and links to its sources.
+
+![The 1923 Gibson F-5 opened at an angle, with its scale and body width marked and its story in a side panel](images/f-5.png)
+
+Zoom in for the details, such as the moons and stars cut through the cover of this Dobro.
+
+![A close view of the Dobro Model 210, showing twelve moons and twelve stars in its round metal cover](images/dobro-close-up.png)
+
+Switch to dark paper for a classic blueprint.
+
+![The 1898 Orville Gibson on dark blue paper, with its pearl butterfly and star and crescent inlays](images/orville-dark.png)
 
 ## Run it
 
@@ -39,6 +55,7 @@ Then open http://localhost:8000.
 | --- | --- |
 | `site/` | The page. `geometry*.js` builds the instruments, `outline*.js` holds their shapes, `sound.js` makes the string sound and `app.js` runs the wall. |
 | `site/lib/` | Three.js and the National Park font, each with its license. |
+| `images/` | The screenshots in this readme. |
 | `test/` | `shot.mjs` takes screenshots and reports page errors. `pitch.mjs` checks the tuning. Run `npm install` in this folder first. |
 
 ## Add a mandolin
