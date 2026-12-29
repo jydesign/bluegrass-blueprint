@@ -2,6 +2,8 @@
 
 Mandolins across bluegrass and genres before and after, drawn as 3D blueprints on one long wall, oldest to newest. The hatching follows a lamp you can drag. Open a mandolin to spin it, zoom in and see its dimensions.
 
+**[Try it at jydesign.com/bluegrass-blueprint](https://jydesign.com/bluegrass-blueprint/)**, on a computer or a phone.
+
 ![The start of the wall on light paper, with five mandolins from about 1710 to 1917 hanging side by side above their names](images/wall.png)
 
 A personal project that celebrates the musical heritage and the art of mandolin design.

@@ -111,7 +111,7 @@ quadScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), edgeMat));
 // --- State
 let W = 1, H = 1, dpr = 1, open = false, k = 0, panX = 0, panGoal = 0, zoom = 1, zoomGoal = 1, off = [0, 0], offGoal = [0, 0], base = 20, dirty = true, showDims = true, last = 0, spinV = [0, 0];
 const lampN = { x: -.64, y: .5 }, pose = new THREE.Quaternion(), goal = new THREE.Quaternion(), HOME = new THREE.Quaternion(), G = [0, 0, 2, 3];
-let easing = false;
+let easing = false, folded = false; try { folded = localStorage.getItem('blueprint-info') === 'hidden'; } catch {}
 const narrow = () => W <= 640, q = (x, y, z) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z, 'ZXY'));
 const roll = () => { const a = layout(); return a.w / a.h < 1 ? 0 : -.5; };
 const VIEWS = { front: () => q(0, 0, roll()), side: () => q(0, -1.35, roll()), back: () => q(0, Math.PI, roll()), start: () => q(-.16, .42, roll()) };
@@ -119,6 +119,7 @@ const setView = (v, now) => { goal.copy(VIEWS[v]()); spinV = [0, 0]; if (now || 
 
 function layout() {
   // The free area of the screen, in pixels, that a drawing should fill
+  if (narrow() && folded) return { x: W / 2, y: (H + 6) / 2, w: W, h: H - 140 }; // between the buttons at the top and the one at the bottom
   if (narrow()) return { x: W / 2, y: H * .06 + (H * .5) / 2, w: W, h: H * .5 };
   const w = W - ($('panel').offsetWidth || 330) - 24; const top = w < H ? 60 : 0; return { x: w / 2, y: (H + top) / 2, w, h: H - top }; // an upright drawing stays clear of the buttons
 }
@@ -309,9 +310,15 @@ $('views').onclick = e => { const v = e.target.dataset.v; if (v) { zoomGoal = 1;
 const setPaper = d => { U.day.value = d ? 1 : 0; document.body.classList.toggle('day', d); $('paper').setAttribute('aria-checked', !d); dirty = true; };
 let day = true; try { day = localStorage.getItem('blueprint-paper') !== 'dark'; } catch {}
 setPaper(day); $('paper').onclick = () => { day = !day; setPaper(day); try { localStorage.setItem('blueprint-paper', day ? 'light' : 'dark'); } catch {} };
+// On phones the panel can fold away, and stays that way from one mandolin to the next
+const setFold = f => {
+  const was = roll(); folded = f; document.body.classList.toggle('folded', f); $('fold').textContent = f ? 'Show info' : 'Hide info'; $('fold').setAttribute('aria-expanded', !f);
+  const turn = q(0, 0, roll() - was); pose.premultiply(turn); goal.premultiply(turn); dirty = true; // a tall space suits an upright drawing
+};
+$('fold').onclick = () => { setFold(!folded); try { localStorage.setItem('blueprint-info', folded ? 'hidden' : 'shown'); } catch {} };
 $('dims').onclick = () => { showDims = !showDims; $('dims').setAttribute('aria-pressed', showDims); dirty = true; };
 addEventListener('resize', resize); document.fonts?.ready.then(() => dirty = true); calm.addEventListener?.('change', () => dirty = true);
-resize(); panX = panGoal = W > 1000 ? Math.max(25 * W / H - .62 * GAP, fromHash()?.X ?? 0) : fromHash()?.X ?? cur.X; if (narrow()) $('hint').textContent = 'Tap to open. Swipe for more.';
+resize(); setFold(folded); panX = panGoal = W > 1000 ? Math.max(25 * W / H - .62 * GAP, fromHash()?.X ?? 0) : fromHash()?.X ?? cur.X; if (narrow()) $('hint').textContent = 'Tap to open. Swipe for more.';
 go(fromHash(), true); if (open) k = 1; $('wait').hidden = true; requestAnimationFrame(frame);
 }
 { const about = document.getElementById('about'); document.getElementById('aboutopen').onclick = () => about.showModal(); about.onclick = e => { if (e.target === about) about.close(); }; }

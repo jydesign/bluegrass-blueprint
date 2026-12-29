@@ -49,6 +49,9 @@ h3{font-size:16px;margin:0 0 6px}ul{margin:0;padding:0;list-style:none}li+li{mar
 #aboutopen{position:fixed;right:24px;bottom:20px}.open #aboutopen{display:none}#hint{max-width:calc(100vw - 150px)}
 #about{width:min(520px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:22px 24px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink)}#about::backdrop{background:rgba(8,28,62,.5)}#about form{float:right;margin:0 0 8px 16px}#about p{margin:0}#about p+p{margin-top:10px}#about h3{margin-top:18px}#about h2{margin-bottom:12px}
 @media(max-width:640px){#aboutopen{top:14px;right:16px;bottom:auto}header{max-width:calc(100vw - 124px)}h1{font-size:min(30px,7vw)}#hint{max-width:calc(100vw - 205px)}}
+#fold{display:none}
+@media(max-width:640px){.open #fold{display:block;position:fixed;right:16px;bottom:calc(44% - 1.5px);z-index:1}.open.folded #fold{bottom:14px}.folded #panel{display:none}
+ #fold:after{content:"";display:inline-block;width:8px;height:8px;margin-left:10px;border:solid;border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg)}.folded #fold:after{transform:translateY(2px) rotate(225deg)}}
 </style>
 </head>
 <body class="day">
@@ -69,6 +72,7 @@ h3{font-size:16px;margin:0 0 6px}ul{margin:0;padding:0;list-style:none}li+li{mar
 <h3>Copyright</h3>
 <p>© 2026 James Young (<a href="https://jydesign.com">jydesign.com</a>). All rights reserved. Shared for viewing only.</p></dialog>
 <button id="back" hidden>Back to the wall</button>
+<button id="fold" aria-expanded="true" aria-controls="panel">Hide info</button>
 <aside id="panel" hidden aria-label="About this mandolin">
  <div data-for="f-5"><h2>Gibson F-5, 1923</h2><p>Bill Monroe’s mandolin, and the pattern most bluegrass mandolins still follow.</p></div>
  <div data-for="a-4"><h2>Gibson A-4, 1917</h2><p>The teardrop, without the F-5’s scroll and points. It was the top of Gibson’s A line.</p></div>
