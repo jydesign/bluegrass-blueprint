@@ -28,6 +28,8 @@ Then open http://localhost:8000.
 | 1923 | Gibson F-5 (Bill Monroe’s mandolin) |
 | 1923 | Gibson A-5 (the teardrop with f-holes) |
 | 1927 | Embergher 5-bis (the Roman bowlback) |
+| about 1930 | National Style 1 (the metal resonator) |
+| about 1939 | Dobro Model 210 (the wooden resonator) |
 | 1956 | Fender Mandocaster (four strings, solid body) |
 | 1967 | Harmony H35 (the electric batwing) |
 

@@ -192,6 +192,8 @@ const WALL = [
   { id: 'f-5', name: 'Gibson F-5, 1923', short: 'F-5', when: 'Bill Monroe’s mandolin', build: buildF5 },
   { id: 'a-5', name: 'Gibson A-5, 1923', short: 'A-5', when: 'The teardrop with f-holes', build: buildA5 },
   { id: '5-bis', name: 'Embergher 5-bis, 1927', short: '5-bis', when: 'The Roman bowlback', build: buildEM },
+  { id: 'national', name: 'National, about 1930', short: 'National', when: 'The metal resonator', build: buildNA },
+  { id: 'dobro', name: 'Dobro, about 1939', short: 'Dobro', when: 'The wooden resonator', build: buildDO },
   { id: 'mandocaster', name: 'Fender Mandocaster, 1956', short: 'Mandocaster', when: 'Four strings, solid body', build: buildMC },
   { id: 'h35', name: 'Harmony H35, 1967', short: 'H35', when: 'The electric batwing', build: buildH35 }
 ];

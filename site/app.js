@@ -18,8 +18,8 @@ float hatch(float u, float tone, float gap){
   float w = tone * 1.15 * px * mix(1., 1. - smoothstep(.25, .95, r), odd);
   return smoothstep(w + .55, w - .55, d) * smoothstep(0., .5, w);
 }`;
-const hatchMat = (bind, dark, dir) => new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { ...U, bind: { value: bind }, dark: { value: dark }, dir: { value: dir } }, vertexShader: VERT, fragmentShader: `
-uniform vec3 lamp, dir; uniform float px, bind, dark, day; varying vec3 vP, vN, vW; varying float vE;${HATCH}
+const hatchMat = (bind, dark, dir, metal = 0) => new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { ...U, bind: { value: bind }, dark: { value: dark }, metal: { value: metal }, dir: { value: dir } }, vertexShader: VERT, fragmentShader: `
+uniform vec3 lamp, dir; uniform float px, bind, dark, day, metal; varying vec3 vP, vN, vW; varying float vE;${HATCH}
 void main(){
   vec3 ink = vec3(.90,.95,1.), low = mix(vec3(.012,.070,.205), vec3(.005,.034,.105), dark), high = mix(vec3(.075,.255,.56), vec3(.018,.085,.23), dark);
   if(!gl_FrontFacing){ gl_FragColor = vec4(mix(vec3(.004,.022,.065), vec3(.010,.050,.140), day), 1.);
@@ -27,6 +27,7 @@ void main(){
   return; }
   vec3 n = normalize(vN), L = normalize(lamp - vW), V = normalize(cameraPosition - vW);
   float d = max(dot(n, L), 0.), s = pow(max(dot(n, normalize(L + V)), 0.), 38.), t = clamp(pow(d, 1.5) * (1. - .35 * dark) + .04, 0., 1.);
+  if(metal > .5){ vec3 R = reflect(-V, n); float m = .5 + .5 * sin(R.x * 6. + R.y * 9. + 1.); t = clamp(mix(t, smoothstep(.12, .88, m), .42), 0., 1.); } // polished metal carries soft bands that slide as it turns
   float gloss = dark > 1.1 ? .9 : 1. - dark; // a black finish stays black on either paper, and shines
   if(day > .5 && dark < 1.1){ // light paper: dark ink gathers in the shade instead of the light
     float sh = 1. - t; ink = vec3(.012,.060,.180);
@@ -71,8 +72,8 @@ wallMesh.position.z = WALL_Z; scene.add(wallMesh);
 
 // --- The finished instruments, each on its own peg
 const MAPLE = new Set(['board', 'peghead', 'peg', 'shell']), FINISH = new Set(['top', 'back', 'sides', 'neck', 'headstock', 'headside', 'headback', 'riser', 'starhole', 'fingerboard']), DARK = new Set(['fingerboard', 'riser', 'headstock', 'headside', 'bridge', 'saddle', 'lid', 'pickup', 'pickguard', 'guardside', 'dial', 'foil', 'spot', 'sidestrip', 'roseband', 'pin', 'pinbridge', 'bridgeside', 'roseback', 'tortoise', 'starhole', 'ebony', 'pegwall', 'pegfloor', 'curl']), INK = new Set(['fret', 'dot', 'nut', 'inlay', 'bushing', 'post', 'wheel', 'shaft', 'rosette', 'rope', 'clamp', 'parchment', 'frame', 'lattice', 'tie', 'pearl', 'ivory']);
-const dirs = { top: [.62, .55, 1.15], back: [-.62, .55, 1.15], sides: [.15, .25, 1], neck: [.1, 1, .25], knob: [1, .6, .5], tailpiece: [.7, -.7, .4], fingerboard: [.8, .6, 0], headstock: [.7, .7, 0], pickguard: [.8, -.6, 0], foil: [1, 1, 0], cover: [.3, 1, .4], guard: [.75, -.65, 0], board: [.1, 1, .25], peghead: [.1, 1, 0], ribs: [.15, 1, .1], clasp: [1, .15, .2], hook: [.1, .7, .7], volute: [.2, 1, .8], volutein: [.2, .8, 1], pegwall: [.2, .9, .6], pegfloor: [.2, 1, .4], ebony: [.15, 1, .1], curl: [.3, .7, .9], peg: [.9, .5, .7], tortoise: [.9, -.6, 0], shell: [1.6, 1.1, 0], glass: [1, .8, .8], pinbridge: [1, .3, 0] };
-const IDS = { top: 1, back: 2, sides: 3, neck: 4, riser: 5, fingerboard: 6, headstock: 7, headback: 8, headside: 9, tailpiece: 10, tailedge: 11, tailstrap: 12, bridge: 13, saddle: 14, knob: 15, endpin: 16, tunerplate: 17, lid: 18, cap: 19, rosette: 21, pickup: 22, cover: 24, foil: 26, pickguard: 28, guardside: 27, guardback: 29, dial: 30, dialcap: 32, guard: 34, board: 36, peghead: 38, pegside: 40, coverside: 42, dome: 44, neckplate: 46, ribs: 48, clasp: 51, sidestrip: 53, roseband: 55, parchment: 57, hook: 59, frame: 61, glass: 63, volute: 65, volutein: 67, crest: 69, holeedge: 71, pinbridge: 73, bridgeside: 75, pin: 77, clamp: 79, strap: 81, lattice: 83, pegwall: 85, pegfloor: 87, curl: 89, peg: 91, tortoise: 93, pearl: 95, shell: 97, starhole: 99, tie: 101, roseback: 103, ivory: 105, ebony: 107 };
+const dirs = { flange: [.3, 1, .4], handrest: [1, .25, .3], rib: [.6, .8, .5], top: [.62, .55, 1.15], back: [-.62, .55, 1.15], sides: [.15, .25, 1], neck: [.1, 1, .25], knob: [1, .6, .5], tailpiece: [.7, -.7, .4], fingerboard: [.8, .6, 0], headstock: [.7, .7, 0], pickguard: [.8, -.6, 0], foil: [1, 1, 0], cover: [.3, 1, .4], guard: [.75, -.65, 0], board: [.1, 1, .25], peghead: [.1, 1, 0], ribs: [.15, 1, .1], clasp: [1, .15, .2], hook: [.1, .7, .7], volute: [.2, 1, .8], volutein: [.2, .8, 1], pegwall: [.2, .9, .6], pegfloor: [.2, 1, .4], ebony: [.15, 1, .1], curl: [.3, .7, .9], peg: [.9, .5, .7], tortoise: [.9, -.6, 0], shell: [1.6, 1.1, 0], glass: [1, .8, .8], pinbridge: [1, .3, 0] };
+const IDS = { top: 1, back: 2, sides: 3, neck: 4, riser: 5, fingerboard: 6, headstock: 7, headback: 8, headside: 9, tailpiece: 10, tailedge: 11, tailstrap: 12, bridge: 13, saddle: 14, knob: 15, endpin: 16, tunerplate: 17, lid: 18, cap: 19, rosette: 21, pickup: 22, cover: 24, foil: 26, pickguard: 28, guardside: 27, guardback: 29, dial: 30, dialcap: 32, guard: 34, board: 36, peghead: 38, pegside: 40, coverside: 42, dome: 44, neckplate: 46, ribs: 48, clasp: 51, sidestrip: 53, roseband: 55, parchment: 57, hook: 59, frame: 61, glass: 63, volute: 65, volutein: 67, crest: 69, holeedge: 71, pinbridge: 73, bridgeside: 75, pin: 77, clamp: 79, strap: 81, lattice: 83, pegwall: 85, pegfloor: 87, curl: 89, peg: 91, tortoise: 93, pearl: 95, shell: 97, starhole: 99, tie: 101, roseback: 103, ivory: 105, ebony: 107, flange: 109, handrest: 111, rib: 113, biscuit: 115, well: 117 };
 const STR = 64, penMat = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: U, vertexShader: VERT, fragmentShader: `uniform float day; void main(){ gl_FragColor = vec4(mix(vec3(.93,.97,1.), vec3(.020,.085,.24), day), 1.);
   #include <colorspace_fragment>
 }` });
@@ -82,8 +83,8 @@ const cutMat = new THREE.ShaderMaterial({ side: THREE.DoubleSide, vertexShader: 
 function hang(item, index) {
   const d = item.build(), rig = new THREE.Group(), body = new THREE.Group(), solids = []; rig.add(body); body.position.y = d.mid;
   for (const p of d.parts) {
-  const m = new THREE.Mesh(p.g, p.name === 'rope' ? penMat : INK.has(p.name) ? inkMat : hatchMat(p.bind, d.finish && FINISH.has(p.name) ? d.finish : DARK.has(p.name) ? 1 : MAPLE.has(p.name) ? .6 : 0, new V3(...(dirs[p.name] || [.6, .6, .6]))));
-  if (p.name === 'engrave') m.material = cutMat;
+  const m = new THREE.Mesh(p.g, p.name === 'rope' ? penMat : INK.has(p.name) ? inkMat : hatchMat(p.bind, p.dark !== undefined ? p.dark : d.finish && FINISH.has(p.name) ? d.finish : DARK.has(p.name) ? 1 : MAPLE.has(p.name) ? .6 : 0, new V3(...(dirs[p.name] || [.6, .6, .6])), p.metal));
+  if (p.name === 'engrave' || p.name === 'well') m.material = cutMat;
   m.userData = { draw: m.material, info: infoMat(IDS[p.name] || 20), plain: p.name === 'fret' || p.name === 'dot' || p.name === 'rope' || p.name === 'spot' || p.name === 'engrave' }; body.add(m); solids.push(m);
 }
 const strings = d.strings.map(s => {
@@ -295,7 +296,7 @@ lampEl.onkeydown = e => { const a = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], Ar
 
 // --- Opening and closing, kept in the address as #f-5, #a-4 and so on
 function go(to, quiet) {
-  const on = !!to; if (open === on && (!on || to === cur)) return; if (on) cur = to; open = on; Sound.single = !!cur.single; Sound.key = cur.key || 1; Sound.open = cur.open; Sound.gut = !!cur.gut;
+  const on = !!to; if (open === on && (!on || to === cur)) return; if (on) cur = to; open = on; Sound.single = !!cur.single; Sound.key = cur.key || 1; Sound.open = cur.open; Sound.gut = !!cur.gut; Sound.metal = !!cur.metal;
   for (const el of document.querySelectorAll('[data-for]')) el.hidden = el.dataset.for !== cur.id; $('panel').scrollTop = 0;
   $('panel').hidden = $('back').hidden = !on; document.body.classList.toggle('open', on); $('head').hidden = $('hint').hidden = on; zoom = zoomGoal = 1; off = [0, 0]; offGoal = [0, 0]; dirty = true;
   if (on) { pose.copy(VIEWS.start()); easing = false; if (!lampMoved) { const a = layout(); setLamp(narrow() ? -.72 : (a.x - a.w * .22) / W * 2 - 1, .5); } }
