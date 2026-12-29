@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bluegrass Blueprint</title>
+<meta name="claude:search" content="An interactive wall of mandolins drawn as 3D blueprints. Open an instrument to spin it, zoom in, move the lamp to change the hatching, and switch between dark and light paper. In date order it holds a Roman mandolin from about 1710, an 1898 mandolin by Orville Gibson, a Howe-Orme octave mandolin from about 1900, a 1916 Gibson K-4 mandocello, 1917 Gibson A-4, 1919 Gibson Army-Navy Special flatback, 1919 Lyon &amp; Healy Style A two-point, 1923 Gibson F-5, the 1923 Griffith A-5 with f-holes, a 1927 Embergher 5-bis bowlback, 1956 Fender Mandocaster and 1967 Harmony H35 electric batwing. A virtual instrument museum, and 3D model viewer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:"National Park";font-weight:400;font-display:swap;src:url(lib/national-park-400.woff2) format("woff2")}
+@font-face{font-family:"National Park";font-weight:700;font-display:swap;src:url(lib/national-park-700.woff2) format("woff2")}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{--ink:#eef5ff;--card:#0d3a77;--hover:#17529f;--bg:#0b2f66;--soft:#bcd6fb;color-scheme:dark;background:var(--bg);color:var(--ink);font:16px/1.5 "National Park",Overpass,"Trebuchet MS",sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0;touch-action:none;cursor:grab;outline:none}
+#stage.down{cursor:grabbing}#stage.string{cursor:crosshair}#stage.pick{cursor:pointer}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#ink{pointer-events:none}
+header{position:fixed;left:24px;top:20px;pointer-events:none;max-width:min(430px,calc(100vw - 48px))}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.05;margin:0;font-weight:700;letter-spacing:-.01em}
+header p{margin:6px 0 0;font-size:17px;line-height:1.35}
+button{font:inherit;color:inherit;background:var(--card);border:1.5px solid var(--ink);min-height:44px;padding:6px 16px;border-radius:0;cursor:pointer}
+button:hover{background:var(--hover)}
+button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+button:focus-visible,#stage:focus-visible{outline:3px solid #ff9a80;outline-offset:2px}
+#lamp{position:fixed;left:0;top:0;width:52px;height:52px;min-height:0;padding:0;border:0;background:none;touch-action:none;cursor:move;margin:-26px 0 0 -26px}
+#lamp svg{display:block;width:52px;height:52px}
+#hint{position:fixed;left:24px;bottom:20px;margin:0;max-width:calc(100vw - 48px);pointer-events:none}
+#panel{position:fixed;right:24px;top:24px;bottom:24px;width:clamp(270px,34vw,330px);display:flex;flex-direction:column;border:1.5px solid var(--ink);background:var(--card);overflow:auto}
+#panel>*{padding:14px 18px;border-bottom:1.5px solid var(--ink)}
+#panel>:last-child{border:0}
+h2{font-size:32px;line-height:1.05;margin:0 0 6px}
+#panel p{margin:0}#panel p+p{margin-top:10px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0}dt{color:var(--soft)}dd{margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px}.row button{flex:1 1 auto;padding-inline:10px}
+#back{position:fixed;left:24px;top:24px}
+[hidden]{display:none!important}
+#wait{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;font-size:18px}
+@media(max-width:640px){
+ header{left:16px;top:14px}#hint{left:16px;bottom:14px}#back{left:16px;top:14px}
+ #panel{background:color-mix(in srgb,var(--card) 98.5%,transparent);left:0;right:0;top:auto;bottom:0;width:auto;height:44%;border-width:1.5px 0 0}
+ #panel }
+body.day{--ink:#12386b;--card:#fbfdff;--hover:#dbe9f8;--bg:#e6f0fa;--soft:#46698f;color-scheme:light}
+#paper{position:fixed;right:24px;top:24px;display:flex;align-items:center;gap:9px;padding:6px 14px}
+#paper i{position:relative;width:42px;height:22px;border:1.5px solid var(--ink);border-radius:11px}#paper i:after{content:"";position:absolute;left:3px;top:2.5px;width:14px;height:14px;border-radius:50%;background:var(--ink);transition:transform .16s}
+#paper[aria-checked=true] i:after{transform:translateX(19px)}#paper span{opacity:.62}#paper[aria-checked=false] span:first-child,#paper[aria-checked=true] span:last-child{opacity:1;font-weight:700}
+@media(prefers-reduced-motion:reduce){#paper i:after{transition:none}}.open #paper{right:auto;left:190px}
+h3{font-size:16px;margin:0 0 6px}ul{margin:0;padding:0;list-style:none}li+li{margin-top:8px}a{color:inherit;text-underline-offset:3px}a:focus-visible{outline:3px solid #ff9a80}
+@media(max-width:640px){#paper{right:16px;top:auto;bottom:14px}.open #paper{left:auto;right:16px;top:14px;bottom:auto}#hint{max-width:calc(100vw - 205px);line-height:1.3}}
+#aboutopen{position:fixed;right:24px;bottom:20px}.open #aboutopen{display:none}#hint{max-width:calc(100vw - 150px)}
+#about{width:min(520px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:22px 24px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink)}#about::backdrop{background:rgba(8,28,62,.5)}#about form{float:right;margin:0 0 8px 16px}#about p{margin:0}#about p+p{margin-top:10px}#about h3{margin-top:18px}#about h2{margin-bottom:12px}
+@media(max-width:640px){#aboutopen{top:14px;right:16px;bottom:auto}header{max-width:calc(100vw - 124px)}h1{font-size:min(30px,7vw)}#hint{max-width:calc(100vw - 205px)}}
+</style>
+</head>
+<body class="day">
+<div id="stage" tabindex="0" role="application" aria-label="3D mandolin wall. Drag to look around. In a drawing, arrow keys spin, plus and minus zoom, number keys pluck the strings, space strums and C chops."><canvas id="gl"></canvas><canvas id="ink"></canvas></div>
+<header id="head"><h1>Bluegrass Blueprint</h1><p>Mandolins across bluegrass and genres before and after</p></header>
+<p id="hint">Pick a mandolin to open it. Drag along the wall, oldest to newest, or move the lamp.</p>
+<button id="lamp" aria-label="Lamp. Drag it, or use the arrow keys, to move the light."><svg viewBox="0 0 52 52" fill="none" stroke="#ff8a6e" stroke-width="2.5" stroke-linecap="round"><circle cx="26" cy="26" r="9" fill="#ffd9cd"/><path d="M26 6v6M26 40v6M6 26h6M40 26h6M12 12l4 4M36 36l4 4M40 12l-4 4M16 36l-4 4"/></svg></button>
+<button id="paper" role="switch" aria-checked="false" aria-label="Dark paper"><span>Light</span><i></i><span>Dark</span></button>
+<button id="aboutopen">About</button>
+<dialog id="about" aria-labelledby="abouttitle"><form method="dialog"><button aria-label="Close">Close</button></form>
+<h2 id="abouttitle">About this project</h2>
+<p>Bluegrass Blueprint is a personal project that celebrates the musical heritage and the art of mandolin design.</p>
+<p>It is not affiliated with, sponsored by or endorsed by any instrument maker, dealer or museum. Instrument names and trademarks belong to their owners and are used only to say what each drawing shows. Makers’ logos are left off.</p>
+<h3>Credits</h3>
+<p>The drawings are based on photos and measurements shared by museums, dealers, repairers and players. Each mandolin’s panel links to its sources. No photos are included here.</p>
+<p>The Roman mandolin and the Orville Gibson are drawn from public domain photos by The Metropolitan Museum of Art.</p>
+<p>Made with <a href="https://threejs.org">Three.js</a> (<a href="lib/three-LICENSE.txt">MIT license</a>) and the <a href="https://github.com/benhoepner/National-Park">National Park</a> typeface (<a href="lib/national-park-LICENSE.txt">SIL Open Font License</a>). The sound is generated, not recorded.</p>
+<h3>Copyright</h3>
+<p>© 2026 James Young (<a href="https://jydesign.com">jydesign.com</a>). All rights reserved. Shared for viewing only.</p></dialog>
+<button id="back" hidden>Back to the wall</button>
+<aside id="panel" hidden aria-label="About this mandolin">
+ <div data-for="f-5"><h2>Gibson F-5, 1923</h2><p>Bill Monroe’s mandolin, and the pattern most bluegrass mandolins still follow.</p></div>
+ <div data-for="a-4"><h2>Gibson A-4, 1917</h2><p>The teardrop, without the F-5’s scroll and points. It was the top of Gibson’s A line.</p></div>
+ <div data-for="a-5"><h2>Gibson A-5, 1923</h2><p>The F-5’s long neck and f&#8209;holes on a plain teardrop body, where the A-4 has an oval soundhole. It is the only A model known to carry Lloyd Loar’s signature.</p></div>
+ <div data-for="mandocaster"><h2>Fender Mandocaster, 1956</h2><p>Fender’s electric mandolin: a solid slab of ash with four single strings where the others have eight.</p></div>
+ <div data-for="h35"><h2>Harmony H35, 1967</h2><p>The “batwing”, an electric mandolin made in Chicago with two sharp horns and a headstock to match.</p></div>
+ <div data-for="k-4"><h2>Gibson K-4, 1916</h2><p>The mandocello, the cello of the mandolin orchestra. It is an F-style scaled up to more than three feet long.</p></div>
+ <div data-for="army-navy"><h2>Gibson Army&#8209;Navy Special, 1919</h2><p>The flatback: a flat top, a flat back and no decoration. Gibson called it the Style DY.</p></div>
+ <div data-for="style-a"><h2>Lyon &amp; Healy Style A, 1919</h2><p>The two-point, made in Chicago, with a violin scroll for a headstock.</p></div>
+ <div data-for="5-bis"><h2>Embergher 5&#8209;bis, 1927</h2><p>The bowlback, in the Roman form Luigi Embergher built for concert soloists.</p></div>
+ <div data-for="octave"><h2>Howe&#8209;Orme octave, about 1900</h2><p>The octave mandolin, tuned an octave below a mandolin. This one, made in Boston, has the body of a small guitar.</p></div>
+ <div data-for="mandolino"><h2>Roman mandolin, about 1710</h2><p>An early kind of mandolin, small and light, with gut strings and gut frets tied around the neck. The maker is unknown.</p></div>
+ <div data-for="orville"><h2>Orville Gibson, 1898</h2><p>Made by Orville Gibson himself, before there was a Gibson company. Its carved top and teardrop body led to the later Gibsons on this wall.</p></div>
+ <div class="row" id="views"><button data-v="front">Front</button><button data-v="side">Side</button><button data-v="back">Back</button><button id="dims" aria-pressed="true">Dimensions</button></div>
+ <div data-for="f-5"><p>Lloyd Loar signed this one on July 9, 1923. Monroe found it in a Florida barbershop around 1945 and paid $150.</p><p>Later, angry at Gibson, he gouged the company’s name out of the headstock. In 1985 someone smashed the mandolin with a fireplace poker, and Gibson’s Charlie Derrington pieced it back together. It now lives at the Country Music Hall of Fame in Nashville.</p></div>
+ <dl data-for="f-5"><dt>Serial</dt><dd>73987</dd><dt>Top</dt><dd>Carved spruce, two f&#8209;holes</dd><dt>Back and sides</dt><dd>Maple</dd><dt>Strings</dt><dd>Eight, in four pairs: G D A E</dd><dt>Headstock</dt><dd>Pearl flowerpot inlay</dd><dt>Frets</dt><dd>29</dd></dl>
+ <div data-for="f-5"><p>Drawn from photos of Loar&#8209;era F&#8209;5s, with sizes from another 1923 F&#8209;5 a dealer measured. The depth of the carving is estimated.</p></div>
+ <div data-for="f-5"><h3>Read more</h3><ul>
+  <li><a href="https://savingcountrymusic.com/100-years-ago-country-musics-most-iconic-instrument-is-born/">The life of Monroe’s F&#8209;5</a>, Saving Country Music</li>
+  <li><a href="https://bluegrasstoday.com/gibson-bill-monroe-hall-of-fame-mandolin/">Gibson’s Hall of Fame replica</a>, Bluegrass Today</li>
+  <li><a href="https://prewargibsonl-5.com/2022/06/26/100-years-of-the-gibson-f-5-mandolin/">100 years of the F&#8209;5</a>, Paul Alcantara</li>
+  <li><a href="https://www.dreamguitars.com/shop/instruments/other-instruments/mandolins/f-mandolins/1923-gibson-f-5-lloyd-loar-72857/">Photos and measurements of a 1923 F&#8209;5</a>, Dream Guitars</li>
+ </ul></div>
+ <div data-for="a-4"><p>Orville Gibson patented a mandolin with a carved, arched top and back in 1898, a break from the older bowl-backed kind. Five businessmen bought his name and patent in 1902 and started the company.</p><p>The A-4 cost less than the scrolled F models but shared some of their trimmings: a fancier soundhole ring, inlaid tuner buttons and a longer fingerboard.</p></div>
+ <dl data-for="a-4"><dt>Top</dt><dd>Carved spruce, oval soundhole</dd><dt>Back and sides</dt><dd>Birch</dd><dt>Neck</dt><dd>Mahogany</dd><dt>Strings</dt><dd>Eight, in four pairs: G D A E</dd><dt>Headstock</dt><dd>Pearl fleur&#8209;de&#8209;lis</dd><dt>Frets</dt><dd>24</dd></dl>
+ <div data-for="a-4"><p>Drawn from photos of 1917 A&#8209;4s, with sizes from dealers’ listings of Gibson A models. The depth of the carving is estimated. The raised pickguard is left off to show the soundhole.</p></div>
+ <div data-for="a-4"><h3>Read more</h3><ul>
+  <li><a href="https://www.metmuseum.org/art/collection/search/506858">A 1917 A&#8209;4</a>, The Metropolitan Museum of Art</li>
+  <li><a href="https://www.gryphonstrings.com/products/1917-gibson-a-4-mandolin-used-23455">Photos and details of a 1917 A&#8209;4</a>, Gryphon Strings</li>
+  <li><a href="https://www.elderly.com/products/gibson-a-4-mandolin-1917-90u-221017">Another 1917 A&#8209;4</a>, Elderly Instruments</li>
+ </ul></div>
+ <div data-for="a-5"><p>Margie Keelin Griffith taught at the Griffith School of Music in Atlanta. She loved her husband’s F-5, but its points dug into her leg, so they ordered one without them.</p><p>Tut Taylor bought both mandolins in the 1960s. Norman Blake later played this one with John Hartford, and it appears on David Grisman and Tony Rice’s 1994 album <i>Tone Poems</i>.</p></div>
+ <dl data-for="a-5"><dt>Serial</dt><dd>74003</dd><dt>Top</dt><dd>Carved, two f&#8209;holes</dd><dt>Neck</dt><dd>Long, with a raised fingerboard</dd><dt>Strings</dt><dd>Eight, in four pairs: G D A E</dd><dt>Headstock</dt><dd>Tapered “snakehead” with a fleur&#8209;de&#8209;lis</dd><dt>Frets</dt><dd>29</dd></dl>
+ <div data-for="a-5"><p>Drawn from photos of this mandolin. The fingerboard, f&#8209;holes, bridge and scale length are taken from the F&#8209;5, and the pearl fleur&#8209;de&#8209;lis from the A&#8209;4. The depth of the carving is estimated.</p></div>
+ <div data-for="a-5"><h3>Read more</h3><ul>
+  <li><a href="https://mandozine.com/instruments/Mandolins/A-style/gibson_loar_a_5_1923.html">The Griffith A&#8209;5</a>, Mandozine</li>
+  <li><a href="http://www.mandolincentral.com/breaking-news-1923/2023/9/19/episode-11-the-griffith-school-of-music-myb8a-4r9hg">The Griffith School of Music</a>, Mandolin Central, with photos of this mandolin by Patrick Sauber</li>
+  <li><a href="https://girouardmandolins.wordpress.com/the-griffith-project/">Measuring and rebuilding it</a>, Girouard Mandolins</li>
+ </ul></div>
+ <div data-for="h35"><p>The horns echo electric guitars more than the curls of an F-style. Harmony renamed the model H835 in the 1970s and also sold an acoustic version.</p><p>It became a favorite of blues players, Yank Rachell above all.</p></div>
+ <dl data-for="h35"><dt>Top</dt><dd>Spruce, pressed into an arch</dd><dt>Back and sides</dt><dd>Maple</dd><dt>Pickup</dt><dd>DeArmond “gold foil”</dd><dt>Neck</dt><dd>Maple, held on by three screws</dd><dt>Strings</dt><dd>Eight, in four pairs: G D A E</dd><dt>Frets</dt><dd>20</dd></dl>
+ <div data-for="h35"><p>Drawn from photos and measurements of a 1968 H&#8209;35. A 1967 one measured elsewhere has a 13⅞ inch scale. The depth of the arch and the height of the pickup and guard are estimated.</p></div>
+ <div data-for="h35"><h3>Read more</h3><ul>
+  <li><a href="https://jakewildwood.blogspot.com/2021/11/1967-harmony-h35-batwing-electric.html">A 1967 H35 on the bench</a>, Jake Wildwood</li>
+  <li><a href="https://retrofret.com/products/harmony-h-35-hollow-body-electric-mandolin-1968-12470">Photos and measurements of a 1968 H&#8209;35</a>, Retrofret</li>
+ </ul></div>
+ <div data-for="mandocaster"><p>Four strings gave a clearer electric sound than the usual pairs. The idea came from western swing players, Tiny Moore above all.</p><p>Fender sold it simply as the Electric Mandolin. “Mandocaster” is a collectors’ nickname that stuck. It was made from 1956 to 1976, and only the earliest have this flat slab body.</p></div>
+ <dl data-for="mandocaster"><dt>Body</dt><dd>Solid ash</dd><dt>Neck</dt><dd>One piece of maple, bolted on</dd><dt>Guard</dt><dd>Gold anodized aluminum</dd><dt>Pickup</dt><dd>One single coil, set at a slant</dd><dt>Strings</dt><dd>Four: G D A E</dd><dt>Frets</dt><dd>24</dd></dl>
+ <div data-for="mandocaster"><p>Drawn from photos and measurements of a 1956 example. The chrome cover hides the bridge, as it does in the photos. Heights and thicknesses other than the body are estimated.</p></div>
+ <div data-for="mandocaster"><h3>Read more</h3><ul>
+  <li><a href="https://retrofret.com/products/fender-mandocaster-solid-body-electric-mandolin-1956-5371">Photos and measurements of this 1956 Mandocaster</a>, Retrofret</li>
+  <li><a href="https://guitarhq.com/mando.html">How it changed from 1956 to 1976</a>, Vintage Guitars Info</li>
+ </ul></div>
+ <div data-for="k-4"><p>Gibson built these for the mandolin orchestras of the 1910s. It was the mandocello to match the F-4, the fanciest mandolin Gibson then sold.</p><p>It listed at $125 in 1917, plus the case. Only the Style U harp guitar cost more, and few were made.</p></div>
+ <dl data-for="k-4"><dt>Top</dt><dd>Carved spruce, oval soundhole</dd><dt>Back and sides</dt><dd>Maple</dd><dt>Neck</dt><dd>Laminated mahogany</dd><dt>Strings</dt><dd>Eight, in four pairs: C G D A</dd><dt>Headstock</dt><dd>Scrolled, with a double flowerpot inlay</dd><dt>Frets</dt><dd>24</dd></dl>
+ <div data-for="k-4"><p>Drawn from photos and measurements of a 1916 K&#8209;4. The depth of the carving, and the height of the guard and its clamp, are estimated.</p></div>
+ <div data-for="k-4"><h3>Read more</h3><ul>
+  <li><a href="https://retrofret.com/products/gibson-k-4-carved-top-mandocello-1916-11413">Photos and measurements of this 1916 K&#8209;4</a>, Retrofret</li>
+  <li><a href="https://www.metmuseum.org/art/collection/search/506862">Another 1916 K&#8209;4</a>, The Metropolitan Museum of Art</li>
+ </ul></div>
+ <div data-for="army-navy"><p>Gibson’s first try at a very cheap instrument, meant for soldiers and sailors to buy at military stores. World War I had nearly ended before production got going.</p><p>It sold in small numbers for a few years, but the design lasted. The Flatiron company was founded in 1977 to build mandolins based on it.</p></div>
+ <dl data-for="army-navy"><dt>Top</dt><dd>Flat spruce, round soundhole</dd><dt>Back and sides</dt><dd>Birch, with a flat back</dd><dt>Neck</dt><dd>Mahogany</dd><dt>Strings</dt><dd>Eight, in four pairs: G D A E</dd><dt>Headstock</dt><dd>Plain paddle</dd><dt>Frets</dt><dd>18</dd></dl>
+ <div data-for="army-navy"><p>Drawn from photos and measurements of a 1919 example. The height of the bridge and the angle of the neck are estimated.</p></div>
+ <div data-for="army-navy"><h3>Read more</h3><ul>
+  <li><a href="https://retrofret.com/products/gibson-style-dy-army-navy-special-flat-top-mandolin-1919-11872">Photos and measurements of this 1919 Style DY</a>, Retrofret</li>
+ </ul></div>
+ <div data-for="style-a"><p>Lyon &amp; Healy launched this line in the late 1910s as the main rival to Gibson’s best carved mandolins. The Style A was the top model.</p><p>Its sound is lighter and more delicate than most Gibsons, so it caught on with classical players more than with old-time and country ones.</p></div>
+ <dl data-for="style-a"><dt>Top</dt><dd>Carved spruce, oval soundhole</dd><dt>Back and sides</dt><dd>Flame maple</dd><dt>Neck</dt><dd>Laminated mahogany</dd><dt>Strings</dt><dd>Eight, in four pairs: G D A E</dd><dt>Headstock</dt><dd>Ebony plate below a carved scroll</dd><dt>Frets</dt><dd>24</dd></dl>
+ <div data-for="style-a"><p>Drawn from photos and measurements of a circa 1919 Style A. The depth of the carving, the height of the guard and the side view of the scroll are estimated. The engraving on the tailpiece is left off.</p></div>
+ <div data-for="style-a"><h3>Read more</h3><ul>
+  <li><a href="https://retrofret.com/products/lyon-healy-style-a-carved-top-mandolin-1919-5266">Photos and measurements of this Style A</a>, Retrofret</li>
+  <li><a href="https://jakewildwood.blogspot.com/2019/08/1920s-lyon-healy-style-two-point-carved.html">A 1920s Lyon &amp; Healy on the bench</a>, Jake Wildwood</li>
+ </ul></div>
+ <div data-for="5-bis"><p>Embergher worked in Rome, and his models 5, 5&#8209;bis and 6 were made for concert use. The 5&#8209;bis design stayed almost the same until the workshop closed.</p><p>The dark guard is drawn as a sheet of parchment curling at its edges, and the headstock bends forward to a small mirror.</p></div>
+ <dl data-for="5-bis"><dt>Top</dt><dd>Spruce, bent behind the bridge</dd><dt>Bowl</dt><dd>34 fluted maple ribs</dd><dt>Headstock</dt><dd>Slotted, with a curled tip</dd><dt>Strings</dt><dd>Eight, in four pairs: G D A E</dd><dt>Frets</dt><dd>29, on a floating fingerboard</dd></dl>
+ <div data-for="5-bis"><p>Drawn from photos of two 1920s originals. The 13 inch (33 cm) scale is from another 1927 Embergher. Width and depth are estimated from the photos, and the soundhole vine is simplified.</p></div>
+ <div data-for="5-bis"><h3>Read more</h3><ul>
+  <li><a href="https://vichy-encheres.com/en/2026/10/01/collection-mandolines-embergher/">Embergher’s workshop, and a 1927 5&#8209;bis</a>, Vichy Enchères</li>
+  <li><a href="http://embergher.com/instruments-mandolino-per-concertista-e-solista/">The originals drawn here</a>, Embergher.com</li>
+  <li><a href="https://www.embergher-mandolin.be/embergher">A 5&#8209;bis built today</a>, Mattias Wielfaert</li>
+ </ul></div>
+ <div data-for="octave"><p>The Elias Howe Company sold a whole family of these, from mandolin to cello mandola, several years before Gibson did the same.</p><p>The top and back are pressed into a long ridge down the middle. The arch stiffens the spruce along the pull of the strings, so the top could be thinner and lighter. Vega later used a similar idea in its cylinder-back mandolins.</p></div>
+ <dl data-for="octave"><dt>Top</dt><dd>Spruce, pressed into a ridge, oval soundhole</dd><dt>Back and sides</dt><dd>Brazilian rosewood</dd><dt>Neck</dt><dd>Mahogany</dd><dt>Strings</dt><dd>Eight, in four pairs: G D A E, an octave down</dd><dt>Inlays</dt><dd>Engraved pearl, and a scrolled guard</dd><dt>Frets</dt><dd>17</dd></dl>
+ <div data-for="octave"><p>Drawn from photos of this instrument and of a smaller Howe&#8209;Orme. The 17 inch scale is from the repairer. Width and depth are estimated from the photos, and the scrolls are simplified.</p></div>
+ <div data-for="octave"><h3>Read more</h3><ul>
+  <li><a href="https://jakewildwood.blogspot.com/2025/02/1900s-howe-orme-cylinder-top-mandola.html">This instrument on the bench</a>, Jake Wildwood</li>
+  <li><a href="https://retrofret.com/products/howe-orme-no-1730-arch-top-mandolin-1900-10586">A Howe&#8209;Orme mandolin, and the story of the line</a>, Retrofret</li>
+  <li><a href="https://en.wikipedia.org/wiki/Howe-Orme">Howe&#8209;Orme</a>, Wikipedia</li>
+ </ul></div>
+ <div data-for="mandolino"><p>The bowl alternates dark ribs with engraved ivory ones, and the soundhole is carved with a double eagle. The Met says this is the type of mandolin Vivaldi wrote his concertos for.</p><p>It was built for five pairs of strings and later widened for a sixth course.</p></div>
+ <dl data-for="mandolino"><dt>Top</dt><dd>Spruce, with a carved rose</dd><dt>Bowl</dt><dd>Thirteen ribs, ebony and ivory</dd><dt>Strings</dt><dd>Eleven: five pairs and a single top string</dd><dt>Frets</dt><dd>Tied gut</dd></dl>
+ <div data-for="mandolino"><p>Drawn from The Met’s public domain photos and published measurements. The string length is estimated from the photos, and the engraving and rose are simplified. The tuning you hear, G B E A D G, follows the usual pattern for these early mandolins. The Met’s page doesn’t give one.</p></div>
+ <div data-for="mandolino"><h3>Read more</h3><ul>
+  <li><a href="https://www.metmuseum.org/art/collection/search/505783">This mandolin</a>, The Metropolitan Museum of Art</li>
+  <li><a href="https://emuseum.nmmusd.org/objects/13387/mandolino-coristo">An older one, by Antonio Stradivari, 1680</a>, National Music Museum</li>
+ </ul></div>
+ <div data-for="orville"><p>The sides, neck and headstock are carved from a single piece of walnut, and the neck is hollow. Orville patented the design in 1898.</p><p>The butterfly is mother&#8209;of&#8209;pearl and abalone, set in a guard inlaid flush with the top. He used the star and crescent often. The dark finish was probably added in the 1970s, when Gibson restored it.</p></div>
+ <dl data-for="orville"><dt>Top</dt><dd>Carved spruce, oval soundhole</dd><dt>Back, sides, neck</dt><dd>Walnut</dd><dt>Soundhole ring</dt><dd>Wood herringbone</dd><dt>Strings</dt><dd>Eight, in four pairs: G D A E</dd><dt>Frets</dt><dd>18</dd></dl>
+ <div data-for="orville"><p>Drawn from The Met’s public domain photos and published measurements. The scale length and the depth of the carving and sides are estimated, and the engraving on the tailpiece is left off.</p></div>
+ <div data-for="orville"><h3>Read more</h3><ul>
+  <li><a href="https://www.metmuseum.org/art/collection/search/700485">This mandolin</a>, The Metropolitan Museum of Art</li>
+  <li><a href="https://www.metmuseum.org/essays/archtop-guitars-and-mandolins">Archtop guitars and mandolins</a>, The Metropolitan Museum of Art</li>
+ </ul></div>
+</aside>
+<div id="wait">Drawing the mandolins…</div>
+<script src="lib/three.min.js"></script>
+<script src="outline.js"></script>
+<script src="outline-a4.js"></script>
+<script src="outline-a5.js"></script>
+<script src="outline-h35.js"></script>
+<script src="outline-mc.js"></script>
+<script src="outline-rm.js"></script>
+<script src="outline-og.js"></script>
+<script src="geometry-old.js"></script>
+<script src="outline-dy.js"></script>
+<script src="outline-lh.js"></script>
+<script src="outline-k4.js"></script>
+<script src="outline-em.js"></script>
+<script src="geometry.js"></script>
+<script src="geometry-more.js"></script>
+<script src="sound.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
