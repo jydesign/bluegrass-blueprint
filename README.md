@@ -12,9 +12,9 @@ Every mandolin opens with its story, its dimensions and links to its sources.
 
 ![The 1923 Gibson F-5 opened at an angle, with its scale and body width marked and its story in a side panel](images/f-5.png)
 
-Zoom in for the details, such as the moons and stars cut through the cover of this Dobro.
+Turn a mandolin, zoom in for the details and move the lamp. This Dobro has moons and stars cut through its metal cover. And if you read this far: those strings are red for a reason. Try running your pointer across them, with the sound on.
 
-![A close view of the Dobro Model 210, showing twelve moons and twelve stars in its round metal cover](images/dobro-close-up.png)
+![A close view of the Dobro Model 210 turned to show its side, with moons and stars in its round metal cover and its strings glowing red](images/dobro-close-up.png)
 
 Switch to dark paper for a classic blueprint.
 
